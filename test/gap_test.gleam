@@ -1,17 +1,17 @@
-import gleam/io
-import gleam/string
-import gleam/list
-import gleam/int
-import gleeunit
-import gleeunit/should
-import gleam_community/ansi
+import gap.{compare_lists, compare_strings, to_styled}
+import gap/comparison.{ListComparison, Match, NoMatch, StringComparison}
+import gap/styled_comparison.{StyledComparison}
 import gap/styling.{
   All, Part, from_comparison, highlight, mk_generic_serializer, no_highlight,
   serialize, to_styled_comparison,
 }
-import gap.{compare_lists, compare_strings, to_styled}
-import gap/comparison.{ListComparison, Match, NoMatch, StringComparison}
-import gap/styled_comparison.{StyledComparison}
+import gleam/int
+import gleam/io
+import gleam/list
+import gleam/string
+import gleam_community/ansi
+import gleeunit
+import gleeunit/should
 
 pub fn main() {
   gleeunit.main()
@@ -37,11 +37,9 @@ pub fn performance_2_test() {
 
 pub fn performance_test() {
   let list1 =
-    list.range(0, 249)
-    |> list.map(int.to_string)
+    int.range(0, 249, [], fn(acc, num) { [int.to_string(num), ..acc] })
   let list2 =
-    list.range(0, 232)
-    |> list.map(int.to_string)
+    int.range(0, 232, [], fn(acc, num) { [int.to_string(num), ..acc] })
 
   io.println("Comparing lists")
   compare_lists(list1, list2)
@@ -298,7 +296,7 @@ pub fn demo() {
 
   let comparison =
     compare_lists([1, 2, 3, 4, 5], [1, 3, 4, 5, 6])
-    |> io.debug()
+    |> echo
     |> from_comparison()
     |> highlight(
       fn(item) { ansi.underline(ansi.magenta(item)) },
@@ -306,6 +304,7 @@ pub fn demo() {
       no_highlight,
     )
     |> to_styled_comparison()
+
   io.println(comparison.first)
   io.println(comparison.second)
   io.println("")
